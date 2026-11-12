@@ -103,8 +103,17 @@
     v: 90, duration: 1.2, ease: 'power2.out',
     onUpdate: () => { num.textContent = Math.round(shown.v); bar.style.width = shown.v + '%'; }
   });
+  // The letters drop in on their threads one by one, land with a bounce, then hop in a wave while the page loads
+  const ldHangs = gsap.utils.toArray('.loader .hang');
+  const ldChars = gsap.utils.toArray('.loader .hang__ch');
+  gsap.set(ldHangs, { yPercent: -120 });
+  const drop = gsap.timeline()
+    .to(ldHangs, { yPercent: 0, duration: 1, ease: 'bounce.out', stagger: .16 })
+    .to(ldChars, { y: '-0.22em', duration: .28, ease: 'power2.out', stagger: .07, yoyo: true, repeat: 1 }, '-=.35');
+  const sway = gsap.to(ldHangs, { rotation: 1.3, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: .1, delay: .6 });
+  const hop = gsap.to(ldChars, { y: '-0.14em', duration: .3, ease: 'power2.out', stagger: { each: .08, repeat: -1, yoyo: true, repeatDelay: .9 }, delay: 2.2 });
   const ready = heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve();
-  Promise.all([ready, new Promise(r => setTimeout(r, 1200))]).then(start);
+  Promise.all([ready, new Promise(r => setTimeout(r, 2300))]).then(start);
   setTimeout(start, 6000);
 
   function start() {
@@ -119,7 +128,10 @@
         ScrollTrigger.refresh();
       }
     });
-    tl.to('#loader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut', delay: .35 })
+    tl.add(() => { sway.kill(); hop.kill(); drop.kill(); }, .2)
+      .to(ldChars, { y: '-0.35em', duration: .25, ease: 'power2.out', stagger: .05 }, .2)
+      .to(ldHangs, { yPercent: -130, rotation: 0, duration: .55, ease: 'back.in(1.6)', stagger: .05 }, .38)
+      .to('#loader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '-=.25')
       .fromTo(heroPhoto, { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 1.6, ease: 'expo.inOut' }, '-=.7')
       .from(heroImg, { scale: 1.25, duration: 2, ease: 'expo.out' }, '<')
       .fromTo(nameBands, { xPercent: i => (i % 2 ? 1 : -1) * (30 + i * 8), opacity: 0 },
