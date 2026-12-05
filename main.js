@@ -194,18 +194,20 @@
     if (started) return;
     started = true;
     gsap.to(shown, { v: 100, duration: .3, onUpdate: () => { num.textContent = Math.round(shown.v); bar.style.width = shown.v + '%'; } });
-    const tl = gsap.timeline({
-      onComplete: () => {
-        document.getElementById('loader').remove();
-        document.body.classList.remove('is-loading');
-        if (lenis) lenis.start();
-        ScrollTrigger.refresh();
-      }
-    });
+    // Release scrolling as soon as the loader has slid away; the hero text keeps animating without blocking anything.
+    let released = false;
+    const release = () => {
+      if (released) return; released = true;
+      const l = document.getElementById('loader'); if (l) l.remove();
+      document.body.classList.remove('is-loading');
+      if (lenis) lenis.start();
+      ScrollTrigger.refresh();
+    };
+    const tl = gsap.timeline({ onComplete: release });
     tl.add(() => { show.kill(); wild.kill(); drop.kill(); }, .1)
       .to(ldChars, { x: 0, skewX: 0, rotation: 0, rotationX: 0, rotationY: 0, scaleX: 1, scaleY: 1, y: '-0.35em', duration: .2, ease: 'power2.out', stagger: .03 }, .1)
       .to(ldHangs, { x: 0, yPercent: -280, rotation: i => (i % 2 ? 1 : -1) * 200, duration: .55, ease: 'power2.in', stagger: .04 }, .38)
-      .to('#loader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '-=.25')
+      .to('#loader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut', onComplete: () => setTimeout(release, 50) }, '-=.25')
       .fromTo(heroPhoto, { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 1.6, ease: 'expo.inOut' }, '-=.7')
       .from(heroImg, { scale: 1.25, duration: 2, ease: 'expo.out' }, '<')
       .fromTo(nameLetters, { yPercent: 120, rotationX: -100, rotation: i => (i % 2 ? 1 : -1) * 12, opacity: 0, transformPerspective: 800, transformOrigin: '50% 100%' },
