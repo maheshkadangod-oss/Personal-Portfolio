@@ -94,7 +94,7 @@ body::after {
   display: grid; grid-template-rows: 1fr auto auto; padding: var(--gutter);
 }
 .loader__stage {
-  position: absolute; inset: 0 0 auto; display: flex; justify-content: center; align-items: flex-start;
+  position: absolute; inset: 0 0 12vh; display: flex; justify-content: center; align-items: center;
   gap: clamp(10px, 2.6vw, 40px); pointer-events: none;
 }
 .hang { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; will-change: transform; }
@@ -653,3 +653,5 @@ body.is-loading .wa-float { transform: translateY(140%); opacity: 0; }
 .hero__lede .ch, .hero__kicker .ch { display: inline-block; }
 .hero__lede .w, .hero__kicker .w { display: inline-block; white-space: nowrap; }
 .hero__lede em .ch { background-image: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.hang__thread { display: none !important; }

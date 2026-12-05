@@ -135,8 +135,7 @@
   // a front-flips, h cartwheels, e sprints, s twists on its axis, the last h spins like a top. Then they all go wild.
   const ldHangs = gsap.utils.toArray('.loader .hang');
   const ldChars = gsap.utils.toArray('.loader .hang__ch');
-  const ldThreads = gsap.utils.toArray('.loader .hang__thread');
-  gsap.set(ldHangs, { yPercent: -120 });
+  
   gsap.set(ldChars, { transformPerspective: 700, transformOrigin: '50% 70%' });
   const squash = c => gsap.timeline()
     .to(c, { scaleX: 1.3, scaleY: .7, duration: .08, ease: 'power1.out' })
@@ -170,14 +169,24 @@
     c => gsap.timeline().to(c, { y: '-1.1em', rotation: -720, duration: .6, ease: 'power2.out' })
       .to(c, { y: 0, rotation: -1080, duration: .35, ease: 'bounce.out' }).set(c, { rotation: 0 }).add(squash(c)),
   ];
-  // M starts off-screen left, the other five drop on threads
+  // M walks in from the left; the other five get thrown onto the screen from the edges, spinning, and bounce as they land
   const mHang = ldHangs[0], rest = ldHangs.slice(1);
-  gsap.set(mHang, { yPercent: 0, x: () => -(mHang.getBoundingClientRect().left + mHang.offsetWidth + 40) });
-  gsap.set(ldThreads[0], { visibility: 'hidden' });
-  const drop = gsap.timeline()
-    .to(rest, { yPercent: 0, duration: 1, ease: 'bounce.out', stagger: .14 })
-    .to(ldThreads.slice(1), { opacity: 0, yPercent: -40, duration: .3, ease: 'power2.in', stagger: .08 }, 0.95)
-    .to(mHang, { x: 0, duration: .95, ease: 'power1.out' }, 0);
+  const offX = el => el.getBoundingClientRect().left + el.offsetWidth + 40;
+  gsap.set(mHang, { x: () => -offX(mHang) });
+  const W = () => window.innerWidth, H = () => window.innerHeight;
+  rest.forEach((hg, i) => {
+    const side = [-1, 1, 0, -1, 1][i];       // left, right, top, left, right
+    gsap.set(hg, { x: () => side === 0 ? (Math.random() - .5) * W() * .3 : side * (W() * .6 + 200), y: () => side === 0 ? -H() * .7 : -H() * (.1 + Math.random() * .25) });
+    gsap.set(ldChars[i + 1], { rotation: side === 0 ? 200 : side * 540, scale: .4 });
+  });
+  const drop = gsap.timeline();
+  rest.forEach((hg, i) => {
+    const t = .15 + i * .17;
+    drop.to(hg, { x: 0, duration: .75, ease: 'power1.out' }, t)
+      .to(hg, { y: 0, duration: .75, ease: 'bounce.out' }, t)
+      .to(ldChars[i + 1], { rotation: 0, scale: 1, duration: .7, ease: 'power2.out' }, t);
+  });
+  drop.to(mHang, { x: 0, duration: .95, ease: 'power1.out' }, 0);
   const show = gsap.timeline({ delay: .35 });
   show.add(stunts[0](ldChars[0]), 0);
   ldChars.slice(1).forEach((c, i) => show.add(stunts[i + 1](c), 1.15 + i * .22));
@@ -187,7 +196,11 @@
   });
   const sway = { kill() {} }, hop = wild;
   const ready = heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve();
-  Promise.all([ready, new Promise(r => setTimeout(r, 3000))]).then(start);
+  // Full show on the first visit only. After that the letters land at triple speed and the page opens in about a second.
+  let seen = false;
+  try { seen = localStorage.getItem('mk-loader-seen') === '1'; localStorage.setItem('mk-loader-seen', '1'); } catch (e) {}
+  if (seen) { drop.timeScale(3); show.kill(); wild.kill(); }
+  Promise.all([ready, new Promise(r => setTimeout(r, seen ? 700 : 3000))]).then(start);
   setTimeout(start, 6000);
 
   function start() {
@@ -198,15 +211,17 @@
     let released = false;
     const release = () => {
       if (released) return; released = true;
+      tl.timeScale(1);
       const l = document.getElementById('loader'); if (l) l.remove();
       document.body.classList.remove('is-loading');
       if (lenis) lenis.start();
       ScrollTrigger.refresh();
     };
     const tl = gsap.timeline({ onComplete: release });
+    if (seen) tl.timeScale(2.2);   // repeat visit: exit fast, then back to normal speed for the hero once the loader is gone
     tl.add(() => { show.kill(); wild.kill(); drop.kill(); }, .1)
       .to(ldChars, { x: 0, skewX: 0, rotation: 0, rotationX: 0, rotationY: 0, scaleX: 1, scaleY: 1, y: '-0.35em', duration: .2, ease: 'power2.out', stagger: .03 }, .1)
-      .to(ldHangs, { x: 0, yPercent: -280, rotation: i => (i % 2 ? 1 : -1) * 200, duration: .55, ease: 'power2.in', stagger: .04 }, .38)
+      .to(ldHangs, { x: 0, y: 0, yPercent: -280, rotation: i => (i % 2 ? 1 : -1) * 200, duration: .55, ease: 'power2.in', stagger: .04 }, .38)
       .to('#loader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut', onComplete: () => setTimeout(release, 50) }, '-=.25')
       .fromTo(heroPhoto, { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 1.6, ease: 'expo.inOut' }, '-=.7')
       .from(heroImg, { scale: 1.25, duration: 2, ease: 'expo.out' }, '<')
