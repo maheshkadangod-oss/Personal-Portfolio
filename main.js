@@ -196,6 +196,11 @@
   });
   const sway = { kill() {} }, hop = wild;
   const ready = heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve();
+  // Legs: they run the whole time, left and right out of step, faster while M walks in
+  const legL = gsap.utils.toArray('.loader .leg--l'), legR = gsap.utils.toArray('.loader .leg--r');
+  const run = gsap.timeline({ repeat: -1, yoyo: true })
+    .fromTo(legL, { rotation: -32 }, { rotation: 32, duration: .16, ease: 'sine.inOut' }, 0)
+    .fromTo(legR, { rotation: 32 }, { rotation: -32, duration: .16, ease: 'sine.inOut' }, 0);
   // Full show on the first visit only. After that the letters land at triple speed and the page opens in about a second.
   let seen = false;
   try { seen = localStorage.getItem('mk-loader-seen') === '1'; localStorage.setItem('mk-loader-seen', '1'); } catch (e) {}
@@ -220,6 +225,8 @@
     const tl = gsap.timeline({ onComplete: release });
     if (seen) tl.timeScale(2.2);   // repeat visit: exit fast, then back to normal speed for the hero once the loader is gone
     tl.add(() => { show.kill(); wild.kill(); drop.kill(); }, .1)
+      .to('.loader .leg', { rotation: 0, scaleY: .5, duration: .2 }, .1)
+      .add(() => run.kill(), .3)
       .to(ldChars, { x: 0, skewX: 0, rotation: 0, rotationX: 0, rotationY: 0, scaleX: 1, scaleY: 1, y: '-0.35em', duration: .2, ease: 'power2.out', stagger: .03 }, .1)
       .to(ldHangs, { x: 0, y: 0, yPercent: -280, rotation: i => (i % 2 ? 1 : -1) * 200, duration: .55, ease: 'power2.in', stagger: .04 }, .38)
       .to('#loader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut', onComplete: () => setTimeout(release, 50) }, '-=.25')

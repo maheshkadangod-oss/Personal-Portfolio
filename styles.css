@@ -109,7 +109,7 @@ body::after {
 .hang__ch {
   display: block; font-weight: 600; font-size: clamp(64px, 15vw, 220px); line-height: .9; letter-spacing: -0.04em;
   background-image: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent;
-  will-change: transform; padding: 0 .02em;
+  will-change: transform; padding: 0 .02em; position: relative;
 }
 .loader__foot { grid-row: 2; display: flex; justify-content: space-between; align-items: flex-end; position: relative; }
 .loader__name { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
@@ -290,6 +290,8 @@ body::after {
 }
 .acard { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 16/10; background: var(--bg-2); will-change: transform; }
 .acard--wide { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.acard--long { grid-column: span 2; aspect-ratio: auto; }
+.acard--long img { position: absolute; inset: 0; }
 .acard img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .acard span {
   position: absolute; left: 10px; bottom: 10px; font-size: 13px; font-weight: 500;
@@ -298,6 +300,7 @@ body::after {
 @media (max-width: 700px) {
   .assemble__grid { grid-template-columns: 1fr 1fr; }
   .acard--wide { grid-row: auto; aspect-ratio: 16/10; }
+  .acard--long { grid-column: auto; aspect-ratio: 16/10; }
 }
 
 /* ---------- Mist: dark page dissolves into paper ---------- */
@@ -655,3 +658,15 @@ body.is-loading .wa-float { transform: translateY(140%); opacity: 0; }
 .hero__lede em .ch { background-image: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .hang__thread { display: none !important; }
+
+/* Loader legs: two little legs under each letter, with feet */
+.leg {
+  position: absolute; top: .78em; width: .05em; height: .3em; border-radius: .05em;
+  background: linear-gradient(180deg, var(--g-mint), var(--g-sky)); transform-origin: 50% 0; will-change: transform;
+}
+.leg--l { left: 34%; }
+.leg--r { left: 58%; }
+.leg::after {
+  content: ""; position: absolute; bottom: -.01em; left: -.01em; width: .13em; height: .055em; border-radius: .05em;
+  background: var(--g-sky);
+}

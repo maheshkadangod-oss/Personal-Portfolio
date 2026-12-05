@@ -29,6 +29,7 @@ Each started as a site for a friend and is shown as a template example, not a cl
 - Saeli Stories, fashion: https://saeli-stories.netlify.app/
 - Evan Lee, personal brand: https://evan-henna.vercel.app/
 - Alfred Dominic, developer portfolio: https://alfred-one-taupe.vercel.app/
+- Haji Home Decor, home furnishing store: https://gleeful-cupcake-967027.netlify.app/
 
 ## Pages
 - Home: https://mahesh-portfolio-mocha-omega.vercel.app/
