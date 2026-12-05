@@ -65,6 +65,24 @@
     walk(el);
     return el.querySelectorAll('.ch');
   }
+  // Same idea for the hero: letters only, screen-reader text left alone.
+  function splitLoose(el) {
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const w = document.createElement('span'); w.className = 'w';
+          [...part].forEach(c => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; w.appendChild(s); });
+          frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && !n.classList.contains('sr-only')) walk(n);
+    });
+    walk(el);
+    return [...el.querySelectorAll('.ch')];
+  }
   ScrollTrigger.config({ ignoreMobileResize: true });
   document.body.classList.add('is-loading');
 
@@ -92,6 +110,16 @@
   const heroPhoto = document.querySelector('.hero__photo');
   const heroImg = heroPhoto.querySelector('img');
   const nameBands = stripify(document.querySelector('.hero__name'), 7);
+  // Entrance only: a separate copy of the name whose letters land one by one, then crossfades into the striped version.
+  const nameEl = document.querySelector('.hero__name');
+  const nameIntro = document.createElement('span');
+  nameIntro.className = 'hero__name-intro'; nameIntro.setAttribute('aria-hidden', 'true'); nameIntro.textContent = 'Mahesh';
+  const nameLetters = splitLoose(nameIntro);
+  nameEl.appendChild(nameIntro);
+  gsap.set(nameBands, { opacity: 0 });
+  const ledeChars = splitLoose(document.querySelector('.hero__lede'));
+  const kickerChars = splitLoose(document.querySelector('.hero__kicker'));
+  gsap.set(ledeChars.concat(kickerChars, nameLetters), { opacity: 0 });
   const isPortrait = () => window.innerWidth / window.innerHeight < 1;
 
   // ---------- Loader ----------
@@ -113,9 +141,22 @@
   const squash = c => gsap.timeline()
     .to(c, { scaleX: 1.3, scaleY: .7, duration: .08, ease: 'power1.out' })
     .to(c, { scaleX: 1, scaleY: 1, duration: .35, ease: 'elastic.out(1,.35)' });
+  // M is the star: it walks in from the left (no thread), then somersaults. The rest hang, drop, and twist in turn.
   const stunts = [
-    c => gsap.timeline().to(c, { y: '-0.9em', rotation: 360, duration: .42, ease: 'power2.out' })
-      .to(c, { y: 0, rotation: 720, duration: .38, ease: 'power2.in' }).set(c, { rotation: 0 }).add(squash(c)),
+    c => {
+      const tl = gsap.timeline();
+      // walk: little steps, rocking side to side
+      for (let k = 0; k < 4; k++) tl.to(c, { y: '-0.14em', rotation: k % 2 ? 7 : -7, duration: .13, ease: 'power1.out' })
+        .to(c, { y: 0, duration: .13, ease: 'power1.in' });
+      tl.to(c, { rotation: 0, duration: .08 })
+        // forward somersault
+        .to(c, { y: '-0.95em', rotation: 360, duration: .4, ease: 'power2.out' })
+        .to(c, { y: 0, rotation: 720, duration: .34, ease: 'power2.in' }).set(c, { rotation: 0 }).add(squash(c))
+        // backflip with a little hop forward
+        .to(c, { y: '-0.8em', x: '0.25em', rotation: -360, duration: .34, ease: 'power2.out' })
+        .to(c, { y: 0, x: 0, rotation: -720, duration: .3, ease: 'bounce.out' }).set(c, { rotation: 0 });
+      return tl;
+    },
     c => gsap.timeline().to(c, { y: '-0.6em', rotationX: 360, scaleX: 1.15, duration: .5, ease: 'power2.out' })
       .to(c, { y: 0, rotationX: 720, scaleX: 1, duration: .3, ease: 'bounce.out' }).set(c, { rotationX: 0 }),
     c => gsap.timeline().to(c, { x: '0.55em', y: '-0.2em', rotation: 360, duration: .5, ease: 'power1.inOut' })
@@ -129,14 +170,20 @@
     c => gsap.timeline().to(c, { y: '-1.1em', rotation: -720, duration: .6, ease: 'power2.out' })
       .to(c, { y: 0, rotation: -1080, duration: .35, ease: 'bounce.out' }).set(c, { rotation: 0 }).add(squash(c)),
   ];
+  // M starts off-screen left, the other five drop on threads
+  const mHang = ldHangs[0], rest = ldHangs.slice(1);
+  gsap.set(mHang, { yPercent: 0, x: () => -(mHang.getBoundingClientRect().left + mHang.offsetWidth + 40) });
+  gsap.set(ldThreads[0], { visibility: 'hidden' });
   const drop = gsap.timeline()
-    .to(ldHangs, { yPercent: 0, duration: 1, ease: 'bounce.out', stagger: .14 })
-    .to(ldThreads, { opacity: 0, yPercent: -40, duration: .3, ease: 'power2.in', stagger: .08 }, 0.95);
-  const show = gsap.timeline({ delay: .9 });
-  ldChars.forEach((c, i) => show.add(stunts[i % stunts.length](c), i * .24));
+    .to(rest, { yPercent: 0, duration: 1, ease: 'bounce.out', stagger: .14 })
+    .to(ldThreads.slice(1), { opacity: 0, yPercent: -40, duration: .3, ease: 'power2.in', stagger: .08 }, 0.95)
+    .to(mHang, { x: 0, duration: .95, ease: 'power1.out' }, 0);
+  const show = gsap.timeline({ delay: .35 });
+  show.add(stunts[0](ldChars[0]), 0);
+  ldChars.slice(1).forEach((c, i) => show.add(stunts[i + 1](c), 1.15 + i * .22));
   const wild = gsap.to(ldChars, {
     y: i => '-' + (0.15 + (i % 3) * 0.12) + 'em', rotation: i => (i % 2 ? 1 : -1) * (14 + i * 4), skewX: i => (i % 2 ? -1 : 1) * 8,
-    duration: .24, ease: 'sine.inOut', stagger: { each: .06, repeat: -1, yoyo: true }, delay: 2.9
+    duration: .24, ease: 'sine.inOut', stagger: { each: .06, repeat: -1, yoyo: true }, delay: 3.1
   });
   const sway = { kill() {} }, hop = wild;
   const ready = heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve();
@@ -157,14 +204,19 @@
     });
     tl.add(() => { show.kill(); wild.kill(); drop.kill(); }, .1)
       .to(ldChars, { x: 0, skewX: 0, rotation: 0, rotationX: 0, rotationY: 0, scaleX: 1, scaleY: 1, y: '-0.35em', duration: .2, ease: 'power2.out', stagger: .03 }, .1)
-      .to(ldHangs, { yPercent: -280, rotation: i => (i % 2 ? 1 : -1) * 200, duration: .55, ease: 'power2.in', stagger: .04 }, .38)
+      .to(ldHangs, { x: 0, yPercent: -280, rotation: i => (i % 2 ? 1 : -1) * 200, duration: .55, ease: 'power2.in', stagger: .04 }, .38)
       .to('#loader', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, '-=.25')
       .fromTo(heroPhoto, { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 1.6, ease: 'expo.inOut' }, '-=.7')
       .from(heroImg, { scale: 1.25, duration: 2, ease: 'expo.out' }, '<')
-      .fromTo(nameBands, { xPercent: i => (i % 2 ? 1 : -1) * (30 + i * 8), opacity: 0 },
-        { xPercent: 0, opacity: 1, duration: 1.4, stagger: .05, ease: 'expo.out' }, '-=1.4')
-      .from('.hero__kicker, .hero__all, .hero__lede, .hero__contact, .hero__scroll',
-        { y: 20, opacity: 0, duration: .8, stagger: .06, ease: 'power3.out' }, '-=1');
+      .fromTo(nameLetters, { yPercent: 120, rotationX: -100, rotation: i => (i % 2 ? 1 : -1) * 12, opacity: 0, transformPerspective: 800, transformOrigin: '50% 100%' },
+        { yPercent: 0, rotationX: 0, rotation: 0, opacity: 1, duration: 1.1, stagger: .09, ease: 'back.out(1.6)' }, '-=1.3')
+      .to(nameBands, { opacity: 1, duration: .35, ease: 'none' }, '>-.1')
+      .to(nameIntro, { opacity: 0, duration: .35, ease: 'none', onComplete: () => nameIntro.remove() }, '<')
+      .from('.hero__all, .hero__scroll, .hero__contact', { y: 20, opacity: 0, duration: .8, stagger: .08, ease: 'power3.out' }, '-=.8')
+      .to(kickerChars, { opacity: 1, duration: .01, stagger: .018 }, '-=.9')
+      .fromTo(kickerChars, { y: 10 }, { y: 0, duration: .5, stagger: .018, ease: 'power2.out' }, '<')
+      .to(ledeChars, { opacity: 1, duration: .01, stagger: .014 }, '-=.6')
+      .fromTo(ledeChars, { y: 14, rotationX: -60, transformOrigin: '50% 100%' }, { y: 0, rotationX: 0, duration: .55, stagger: .014, ease: 'power3.out' }, '<');
   }
 
   // Scroll: the portrait drifts across, the name splits into stripes, then the flip line lands
@@ -181,7 +233,7 @@
       y: () => isPortrait() ? -window.innerHeight * 0.12 : 0,
       scale: () => isPortrait() ? .82 : .8, rotation: -3, ease: 'power2.inOut', duration: .7
     }, 0)
-    .to(nameBands, { xPercent: i => (i % 2 ? 1 : -1) * (16 + i * 8), opacity: .0, ease: 'power1.in', duration: .45 }, 0)
+    .fromTo(nameBands, { opacity: 1 }, { xPercent: i => (i % 2 ? 1 : -1) * (16 + i * 8), opacity: 0, ease: 'power1.in', duration: .45, immediateRender: false }, 0)
     .to('.hero__kicker, .hero__all, .hero__lede, .hero__contact, .hero__scroll', { opacity: 0, y: -40, ease: 'none', duration: .25 }, 0)
     .fromTo('.hero__end', { opacity: 0, rotateX: 180, transformPerspective: 900 },
       { opacity: 1, rotateX: 0, ease: 'power2.inOut', duration: .3 }, .5)

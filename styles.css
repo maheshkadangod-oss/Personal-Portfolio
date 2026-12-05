@@ -640,3 +640,16 @@ body.is-loading .wa-float { transform: translateY(140%); opacity: 0; }
 @media (max-width: 700px) and (orientation: portrait) { .sea__caption { top: 27%; right: var(--gutter); } }
 .sea__caption em { font-family: var(--serif); font-weight: 400; background-image: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
 
+
+/* Hero letters: the intro copy of the name, letters as inline-blocks so each can move on its own */
+.hero__name-intro {
+  position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none;
+}
+.hero__name-intro .ch {
+  display: inline-block; will-change: transform;
+  background-image: linear-gradient(180deg, #f3eee5 0%, #e3e9e4 45%, rgba(163,217,197,.55) 80%, rgba(156,195,230,.15) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; margin-right: -.06em;
+}
+.hero__lede .ch, .hero__kicker .ch { display: inline-block; }
+.hero__lede .w, .hero__kicker .w { display: inline-block; white-space: nowrap; }
+.hero__lede em .ch { background-image: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
