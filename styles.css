@@ -659,14 +659,23 @@ body.is-loading .wa-float { transform: translateY(140%); opacity: 0; }
 
 .hang__thread { display: none !important; }
 
-/* Loader legs: two little legs under each letter, with feet */
+/* Loader legs: hip joint at the letter's baseline, thigh, knee, shin, foot. Angles are driven from main.js */
 .leg {
-  position: absolute; top: .78em; width: .05em; height: .3em; border-radius: .05em;
-  background: linear-gradient(180deg, var(--g-mint), var(--g-sky)); transform-origin: 50% 0; will-change: transform;
+  position: absolute; top: .76em; width: .06em; height: .17em; margin-left: -.03em; border-radius: .03em;
+  background: var(--g-mint); transform-origin: 50% .03em; will-change: transform;
 }
-.leg--l { left: 34%; }
-.leg--r { left: 58%; }
-.leg::after {
-  content: ""; position: absolute; bottom: -.01em; left: -.01em; width: .13em; height: .055em; border-radius: .05em;
-  background: var(--g-sky);
+.leg--l { left: var(--hl, 35%); }
+.leg--r { left: var(--hr, 62%); }
+.leg::before { /* hip: a round joint that ties the leg into the letter */
+  content: ""; position: absolute; left: -.015em; top: -.02em; width: .09em; height: .09em; border-radius: 50%; background: var(--g-mint);
+}
+.shin {
+  position: absolute; left: 0; top: .14em; width: .06em; height: .17em; border-radius: .03em;
+  background: linear-gradient(180deg, var(--g-mint), var(--g-sky)); transform-origin: 50% .03em;
+}
+.shin::before { /* knee */
+  content: ""; position: absolute; left: -.005em; top: -.01em; width: .07em; height: .07em; border-radius: 50%; background: var(--g-mint);
+}
+.shin::after { /* foot, pointing forward */
+  content: ""; position: absolute; left: -.01em; bottom: -.015em; width: .14em; height: .06em; border-radius: .03em .05em .05em .03em; background: var(--g-sky);
 }
