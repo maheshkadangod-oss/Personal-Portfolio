@@ -86,37 +86,7 @@ body::after {
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .mist__line em, .inc .eyebrow + em { background-image: var(--grad-ink); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
-.loader__bar span { background: linear-gradient(90deg, var(--g-mint), var(--g-sky), var(--g-lilac)) !important; }
 
-/* ---------- Loader: M-a-h-e-s-h hanging on threads ---------- */
-.loader {
-  position: fixed; inset: 0; z-index: 100; background: var(--bg); overflow: hidden;
-  display: grid; grid-template-rows: 1fr auto auto; padding: var(--gutter);
-}
-.loader__stage {
-  position: absolute; inset: 0 0 12vh; display: flex; justify-content: center; align-items: center;
-  gap: clamp(10px, 2.6vw, 40px); pointer-events: none;
-}
-.hang { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; will-change: transform; }
-.hang__thread {
-  display: block; width: 1px; height: calc(var(--len) * 1vh);
-  background: linear-gradient(180deg, rgba(236,230,218,0) 0%, rgba(236,230,218,.35) 40%, var(--g-mint) 100%);
-}
-.hang__thread::after {
-  content: ""; display: block; width: 5px; height: 5px; margin: 0 0 0 -2px; border-radius: 50%;
-  background: var(--g-mint); transform: translateY(calc(var(--len) * 1vh - 3px));
-}
-.hang__ch {
-  display: block; font-weight: 600; font-size: clamp(64px, 15vw, 220px); line-height: .9; letter-spacing: -0.04em;
-  background-image: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent;
-  will-change: transform; padding: 0 .02em; position: relative;
-}
-.loader__foot { grid-row: 2; display: flex; justify-content: space-between; align-items: flex-end; position: relative; }
-.loader__name { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
-.loader__count { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--dim); letter-spacing: .04em; }
-.loader__bar { grid-row: 3; height: 2px; background: var(--line); margin-top: 16px; position: relative; }
-.loader__bar span { display: block; height: 100%; width: 0; background: var(--accent); }
-@media (max-width: 700px) { .hang__ch { font-size: 20vw; } .loader__stage { gap: 3.2vw; } }
 
 /* ---------- Cursor ---------- */
 .cursor { display: none; }
@@ -644,6 +614,8 @@ body.is-loading .wa-float { transform: translateY(140%); opacity: 0; }
 .sea__caption em { font-family: var(--serif); font-weight: 400; background-image: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
 
 
+/* While the intro letters land, the striped name waits underneath */
+.hero__name.is-intro .stripes__band { opacity: 0 !important; }
 /* Hero letters: the intro copy of the name, letters as inline-blocks so each can move on its own */
 .hero__name-intro {
   position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none;
@@ -657,25 +629,4 @@ body.is-loading .wa-float { transform: translateY(140%); opacity: 0; }
 .hero__lede .w, .hero__kicker .w { display: inline-block; white-space: nowrap; }
 .hero__lede em .ch { background-image: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-.hang__thread { display: none !important; }
 
-/* Loader legs: hip joint at the letter's baseline, thigh, knee, shin, foot. Angles are driven from main.js */
-.leg {
-  position: absolute; top: .76em; width: .06em; height: .17em; margin-left: -.03em; border-radius: .03em;
-  background: var(--g-mint); transform-origin: 50% .03em; will-change: transform;
-}
-.leg--l { left: var(--hl, 35%); }
-.leg--r { left: var(--hr, 62%); }
-.leg::before { /* hip: a round joint that ties the leg into the letter */
-  content: ""; position: absolute; left: -.015em; top: -.02em; width: .09em; height: .09em; border-radius: 50%; background: var(--g-mint);
-}
-.shin {
-  position: absolute; left: 0; top: .14em; width: .06em; height: .17em; border-radius: .03em;
-  background: linear-gradient(180deg, var(--g-mint), var(--g-sky)); transform-origin: 50% .03em;
-}
-.shin::before { /* knee */
-  content: ""; position: absolute; left: -.005em; top: -.01em; width: .07em; height: .07em; border-radius: 50%; background: var(--g-mint);
-}
-.shin::after { /* foot, pointing forward */
-  content: ""; position: absolute; left: -.01em; bottom: -.015em; width: .14em; height: .06em; border-radius: .03em .05em .05em .03em; background: var(--g-sky);
-}
