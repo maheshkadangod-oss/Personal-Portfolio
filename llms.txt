@@ -31,6 +31,7 @@ Each started as a site for a friend and is shown as a template example, not a cl
 - Alfred Dominic, developer portfolio: https://alfred-one-taupe.vercel.app/
 - Haji Home Decor, home furnishing store: https://gleeful-cupcake-967027.netlify.app/
 - Revoltech, incinerators and steel works: https://revoltech.vercel.app/
+- Dr. Roshan Snehith, paediatric surgeon: https://dr-roshan-snehith.vercel.app/
 
 ## Pages
 - Home: https://mahesh-portfolio-mocha-omega.vercel.app/
