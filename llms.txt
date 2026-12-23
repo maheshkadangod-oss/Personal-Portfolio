@@ -26,10 +26,11 @@
 Each started as a site for a friend and is shown as a template example, not a client case study.
 - Diana Gold, jewellery: https://dazzling-starburst-4495fc.netlify.app/
 - Smashed Burgers & Co., restaurant: https://smashed-zeta.vercel.app/
-- Saeli Stories, fashion: https://saeli-stories.netlify.app/
+- Saeli Stories, fashion: https://saeli-stories.pages.dev/
 - Evan Lee, personal brand: https://evan-henna.vercel.app/
 - Alfred Dominic, developer portfolio: https://alfred-one-taupe.vercel.app/
 - Haji Home Decor, home furnishing store: https://gleeful-cupcake-967027.netlify.app/
+- Revoltech, incinerators and steel works: https://revoltech.vercel.app/
 
 ## Pages
 - Home: https://mahesh-portfolio-mocha-omega.vercel.app/
