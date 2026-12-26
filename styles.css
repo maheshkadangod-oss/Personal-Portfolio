@@ -400,7 +400,7 @@ body::after {
 .facts dt { color: var(--dim); font-size: 14px; }
 .facts dd { margin: 0; }
 @media (max-width: 800px) {
-  .about__photo { max-width: none; max-height: 72vh; }
+  .about__photo { max-width: none; max-height: 72vh; max-height: 72svh; }
   .about__title { text-align: left; }
   .about__grid { grid-template-columns: 1fr; }
   .facts div { grid-template-columns: 110px 1fr; }
